@@ -71,18 +71,18 @@ function renderState(state) {
   const hasTrustedVersion = Boolean(state.snapshot?.trustedSnapshot?.observedAt)
 
   elements.domain.textContent = state.domain
-  elements.heroCopy.textContent = state.isSupported
-    ? hasTrustedVersion
-      ? 'Checks this site using data stored only on this device.'
-      : 'Turn on monitoring and save a trusted version before you use this site.'
-    : 'This site is not being monitored right now.'
+  elements.heroCopy.textContent = getHeroCopy({
+    isSupported: state.isSupported,
+    isPinned,
+    hasTrustedVersion
+  })
   elements.summary.textContent = state.risk.summary
   elements.policyCopy.textContent = describePolicy(state.policy)
   elements.baseline.textContent = state.snapshot?.trustedSnapshot?.observedAt
     ? `Trusted version saved ${formatDate(state.snapshot.trustedSnapshot.observedAt)}.`
-    : 'No trusted version saved yet.'
+    : 'No trusted version saved yet for this host.'
   elements.pinButton.disabled = false
-  elements.pinButton.textContent = isPinned ? 'Stop Monitoring' : 'Monitor This Site'
+  elements.pinButton.textContent = isPinned ? 'Stop Monitoring Domain' : 'Monitor Domain'
   elements.trustButton.disabled = !state.isSupported
   elements.trustButton.textContent = hasTrustedVersion ? 'Update Trusted Version' : 'Save as Trusted'
 
@@ -94,11 +94,27 @@ function renderState(state) {
   renderHistory(state.history ?? [])
 }
 
+function getHeroCopy({ isSupported, isPinned, hasTrustedVersion }) {
+  if (!isSupported) {
+    return 'This domain is not being monitored right now.'
+  }
+
+  if (hasTrustedVersion) {
+    return 'Checks this host using data stored only on this device.'
+  }
+
+  if (isPinned) {
+    return 'Monitoring is already on for this domain. Save a trusted version for this host before you use it.'
+  }
+
+  return 'Turn on monitoring and save a trusted version before you use this site.'
+}
+
 function renderUnsupported(summary, options = {}) {
   elements.heroCopy.textContent = options.heroCopy ?? 'DNS Guard only checks secure HTTPS pages.'
   elements.domain.textContent = 'Unsupported'
   elements.summary.textContent = summary
-  elements.policyCopy.textContent = 'No monitoring rules are active for this page.'
+  elements.policyCopy.textContent = 'No monitoring rules are active for this host.'
   elements.baseline.textContent = 'No trusted version saved yet.'
   renderRiskPill('low', 'Waiting')
   renderReasons([])
@@ -209,7 +225,7 @@ async function onTogglePin() {
     console.error('[DNS Guard popup] failed to toggle monitoring', error)
     elements.pinButton.disabled = false
     elements.pinButton.textContent = previousLabel
-    elements.summary.textContent = 'Could not update monitoring for this site.'
+    elements.summary.textContent = 'Could not update monitoring for this domain.'
   }
 }
 
@@ -269,22 +285,22 @@ async function onTrustDomain() {
 
 function describePolicy(policy) {
   if (!policy) {
-    return 'No monitoring rules are available for this site.'
+    return 'No monitoring rules are available for this domain.'
   }
 
   if (policy.isPinned && policy.isCryptoSensitive) {
-    return 'Monitoring is on for this crypto-sensitive site. Larger changes can trigger a hard stop.'
+    return 'Monitoring is on for this domain, including its subdomains. Larger changes can trigger a hard stop.'
   }
 
   if (policy.isPinned) {
-    return 'Monitoring is on for this site, so DNS Guard checks it on every visit.'
+    return 'Monitoring is on for this domain, including its subdomains, so DNS Guard checks matching hosts on every visit.'
   }
 
   if (policy.isCryptoSensitive) {
-    return 'This site matches the built-in crypto-sensitive list, but monitoring is off until you turn it on.'
+    return 'This domain matches the built-in crypto-sensitive list, but monitoring is off until you turn it on.'
   }
 
-  return 'Monitoring is off for this site.'
+  return 'Monitoring is off for this domain.'
 }
 
 function getRiskLabel(level) {
@@ -349,7 +365,7 @@ function getReasonExplanation(reason) {
       }
     case 'Pinned domain':
       return {
-        title: 'You asked DNS Guard to keep a closer eye on this site.',
+        title: 'You asked DNS Guard to keep a closer eye on this domain and its subdomains.',
         body: 'That means even smaller changes are surfaced more clearly so you can review them before interacting.'
       }
     case 'Crypto-sensitive domain':

@@ -41,7 +41,8 @@ export function buildDomainPolicy({ hostname, registrableDomain, domain, pinnedD
 
   return {
     isCryptoSensitive: Boolean(matchedTarget),
-    isPinned: pinnedDomains.includes(normalizedHostname),
+    isPinned: pinnedDomains.includes(normalizedRegistrableDomain),
+    pinnedScope: pinnedDomains.includes(normalizedRegistrableDomain) ? normalizedRegistrableDomain : null,
     matchedTarget
   }
 }

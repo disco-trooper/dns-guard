@@ -43,4 +43,27 @@ test('treats user pinned domain as blocking candidate even if not in built-in li
 
   assert.equal(policy.isCryptoSensitive, false)
   assert.equal(policy.isPinned, true)
+  assert.equal(policy.pinnedScope, 'safe.example')
+})
+
+test('treats subdomains as monitored when their registrable domain is pinned', () => {
+  const policy = buildDomainPolicy({
+    hostname: 'app.morpho.org',
+    registrableDomain: 'morpho.org',
+    pinnedDomains: ['morpho.org']
+  })
+
+  assert.equal(policy.isPinned, true)
+  assert.equal(policy.pinnedScope, 'morpho.org')
+})
+
+test('does not treat sibling registrable domains as monitored', () => {
+  const policy = buildDomainPolicy({
+    hostname: 'morpho.xyz',
+    registrableDomain: 'morpho.xyz',
+    pinnedDomains: ['morpho.org']
+  })
+
+  assert.equal(policy.isPinned, false)
+  assert.equal(policy.pinnedScope, null)
 })

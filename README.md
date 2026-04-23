@@ -4,9 +4,9 @@
 ![Chrome Extension](https://img.shields.io/badge/chrome-extension-blue)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-orange)
 ![Local Only](https://img.shields.io/badge/storage-local_only-black)
-![Tests](https://img.shields.io/badge/tests-23%20passing-success)
+![Tests](https://img.shields.io/badge/tests-30%20passing-success)
 
-DNS Guard is a local-only Chrome extension that watches for DNS changes on sites you choose to monitor.
+DNS Guard is a local-only Chrome extension that watches for DNS changes on domain families you choose to monitor.
 
 It was built for high-risk sites, especially crypto apps, where DNS hijacks can route users to malicious frontends. DNS Guard stores everything in the browser, compares the current site with the version you previously trusted, and warns when important network details change.
 
@@ -18,8 +18,8 @@ DNS Guard helps you catch that kind of shift. It does one narrow job: save the n
 
 ## What It Does
 
-- Monitors only the sites you explicitly turn on.
-- Saves a trusted baseline for each monitored site on your device.
+- Monitors only the domain families you explicitly turn on.
+- Saves a trusted baseline for each monitored host on your device.
 - Compares the current site against that trusted baseline.
 - Watches DNS records, including `A`, `AAAA`, `NS`, and `CNAME`.
 - Uses extra browser connection signals when Chrome exposes them.
@@ -39,7 +39,7 @@ DNS Guard is a local warning tool. It helps you notice changes. It does not prov
 ## How It Works
 
 1. Open a site.
-2. Turn on monitoring with `Monitor This Site`.
+2. Turn on monitoring with `Monitor Domain`. This applies to the registrable domain and its subdomains.
 3. Save the current version with `Save as Trusted`.
 4. On future visits, DNS Guard compares the current network path with that trusted version.
 5. If something important changes, DNS Guard shows:
@@ -48,6 +48,8 @@ DNS Guard is a local warning tool. It helps you notice changes. It does not prov
    - `Hard Stop`
 
 The trusted version is not created automatically. You must save it yourself.
+
+Pinning a site such as `app.morpho.org` monitors the full `morpho.org` domain family, while trusted baselines stay separate per host.
 
 ## Risk Model
 
@@ -84,7 +86,7 @@ The extension popup is loaded from `extension/popup/popup.html`.
 ## Demo Flow
 
 1. Open an HTTPS site you care about.
-2. Click `Monitor This Site`.
+2. Click `Monitor Domain`.
 3. Click `Save as Trusted`.
 4. Come back later and let DNS Guard compare the site against that saved version.
 5. If DNS records or related signals move, review the warning before you connect a wallet or sign anything.
@@ -93,7 +95,7 @@ The extension popup is loaded from `extension/popup/popup.html`.
 
 1. Visit an HTTPS site.
 2. Open the extension popup.
-3. Click `Monitor This Site`.
+3. Click `Monitor Domain`.
 4. Click `Save as Trusted`.
 5. Revisit the site later.
 6. Review any warning before connecting a wallet, signing a transaction, or using the app.

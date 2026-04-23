@@ -1,0 +1,28 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="6" x2="120" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0D1B2A"/>
+      <stop offset="1" stop-color="#09111D"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="24" y1="6" x2="100" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#91EDFF"/>
+      <stop offset="1" stop-color="#32C9B7"/>
+    </linearGradient>
+    <linearGradient id="path" x1="30" y1="50" x2="98" y2="84" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3C4"/>
+      <stop offset="1" stop-color="#FFB84D"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="126" height="126" rx="34" fill="url(#bg)"/>
+  <rect x="1" y="1" width="126" height="126" rx="34" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+
+  <path d="M64 7L102 23V56C102 84 84.6 106.3 64 117C43.4 106.3 26 84 26 56V23L64 7Z" fill="url(#shield)"/>
+  <path d="M64 17L92 29V54.5C92 78 78 98.3 64 107.3C50 98.3 36 78 36 54.5V29L64 17Z" fill="#0C1724"/>
+
+  <path d="M37 82L54 63L69 72L90 48" stroke="url(#path)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="37" cy="82" r="7" fill="#FFB84D"/>
+  <circle cx="54" cy="63" r="7" fill="#91EDFF"/>
+  <circle cx="69" cy="72" r="7" fill="#91EDFF"/>
+  <circle cx="90" cy="48" r="7" fill="#FFB84D"/>
+</svg>

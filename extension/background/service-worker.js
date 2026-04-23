@@ -6,6 +6,7 @@ import { evaluateRisk } from '../../src/lib/risk-engine.mjs'
 import { buildSnapshotDiff } from '../../src/lib/snapshot-diff.mjs'
 import { STORAGE_KEYS } from '../../src/lib/storage-keys.mjs'
 import { buildTlsCapabilityStatus } from '../../src/lib/tls-capability.mjs'
+import { getTlsListenerRegistrationIssue } from '../../src/lib/tls-listener-support.mjs'
 import { extractTlsFingerprint } from '../../src/lib/tls-security.mjs'
 
 const DOH_RESOLVER_URL = 'https://cloudflare-dns.com/dns-query'
@@ -160,9 +161,10 @@ async function getStateForUrl(url, tabId = null) {
 
 async function togglePinnedDomain(domain, tabId = null) {
   const pinnedDomains = await readPinnedDomains()
-  const nextPinnedDomains = pinnedDomains.includes(domain)
-    ? pinnedDomains.filter((value) => value !== domain)
-    : [...pinnedDomains, domain].sort()
+  const pinnedScope = getRegistrableDomain(domain)
+  const nextPinnedDomains = pinnedDomains.includes(pinnedScope)
+    ? pinnedDomains.filter((value) => value !== pinnedScope)
+    : [...pinnedDomains, pinnedScope].sort()
 
   await writePinnedDomains(nextPinnedDomains)
 
@@ -293,7 +295,21 @@ async function resolveDns(domain, type) {
 
 async function readPinnedDomains() {
   const stored = await chrome.storage.local.get(STORAGE_KEYS.pinnedDomains)
-  return stored[STORAGE_KEYS.pinnedDomains] ?? []
+  const rawPinnedDomains = stored[STORAGE_KEYS.pinnedDomains] ?? []
+  const normalizedPinnedDomains = [...new Set(
+    rawPinnedDomains
+      .map((value) => getRegistrableDomain(String(value).toLowerCase()))
+      .filter(Boolean)
+  )].sort()
+
+  if (
+    rawPinnedDomains.length !== normalizedPinnedDomains.length ||
+    rawPinnedDomains.some((value, index) => value !== normalizedPinnedDomains[index])
+  ) {
+    await writePinnedDomains(normalizedPinnedDomains)
+  }
+
+  return normalizedPinnedDomains
 }
 
 async function writePinnedDomains(pinnedDomains) {
@@ -353,6 +369,11 @@ function registerTlsListener() {
       ['responseHeaders', 'securityInfo']
     )
   } catch (error) {
-    console.warn('[DNS Guard] TLS securityInfo listener unavailable in this Chrome version', error)
+    if (getTlsListenerRegistrationIssue(error) === 'developer-flag-required') {
+      console.info('[DNS Guard] TLS securityInfo is unavailable; continuing in DNS-only mode.')
+      return
+    }
+
+    console.warn('[DNS Guard] TLS securityInfo listener unavailable', error)
   }
 }
