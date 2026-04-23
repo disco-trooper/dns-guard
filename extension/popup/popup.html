@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DNS Guard</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero">
+        <div class="eyebrow">Local-Only DNS Monitor</div>
+        <h1>DNS Guard</h1>
+        <p id="hero-copy">Checking this tab for DNS changes.</p>
+      </section>
+
+      <nav class="view-switcher" aria-label="Popup sections">
+        <button id="overview-tab" class="view-tab is-active" type="button">Overview</button>
+        <button id="settings-tab" class="view-tab" type="button">Settings</button>
+      </nav>
+
+      <section id="overview-view">
+
+        <section class="card status-card card-status">
+          <div class="status-header">
+            <div>
+              <div class="label">This Site</div>
+              <div id="domain" class="domain">No active tab</div>
+            </div>
+            <div id="risk-pill" class="risk-pill low">Idle</div>
+          </div>
+          <p id="summary" class="summary">Open a HTTPS site to inspect it.</p>
+          <div id="reasons" class="reasons"></div>
+        </section>
+
+        <section id="explain-card" class="card explain-card card-explain" hidden>
+          <div class="label">Why This Warning</div>
+          <h2>What changed</h2>
+          <div id="explanations" class="explanations"></div>
+        </section>
+
+        <section id="diff-card" class="card diff-card card-diff" hidden>
+          <div class="label">Before / Now</div>
+          <h2>Compared with your trusted version</h2>
+          <div id="diff-rows" class="diff-rows"></div>
+          <p id="certificate-note" class="certificate-note" hidden></p>
+        </section>
+
+        <section class="grid">
+          <article class="card card-baseline">
+            <div class="label">Trusted Version</div>
+            <h2>Saved trusted version</h2>
+            <p id="baseline">No trusted version saved yet.</p>
+          </article>
+          <article class="card card-policy">
+            <div class="label">Monitoring</div>
+            <h2>Monitoring Status</h2>
+            <p id="policy-copy">DNS Guard only checks sites you always monitor and built-in crypto-sensitive sites.</p>
+          </article>
+        </section>
+
+        <section class="card actions-card card-actions">
+          <button id="pin-button" class="button secondary">Monitor This Site</button>
+          <button id="trust-button" class="button primary">Save as Trusted</button>
+        </section>
+
+        <section id="history-card" class="card history-card card-history" hidden>
+          <div class="label">Recent Activity</div>
+          <h2>What changed on this site</h2>
+          <div id="history-list" class="history-list"></div>
+        </section>
+      </section>
+
+      <section id="settings-view" hidden>
+        <section class="card settings-card card-support">
+          <div class="label">Monitoring</div>
+          <div class="settings-head">
+            <div>
+              <h2>DNS monitoring on this device</h2>
+              <p id="tls-summary">Checking DNS monitoring status.</p>
+            </div>
+            <div id="tls-pill" class="support-pill off">Checking</div>
+          </div>
+        </section>
+
+        <section class="card settings-card card-capabilities">
+          <div class="label">What DNS Guard Checks</div>
+          <h2>Signals it can compare</h2>
+          <div id="capability-list" class="capability-list"></div>
+        </section>
+
+        <section class="card settings-card card-how">
+          <div class="label">How It Works</div>
+          <h2>Stored on this device</h2>
+          <p>DNS Guard saves trusted versions in this browser only. It compares the site you are visiting with what you previously trusted and warns when important details change.</p>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>

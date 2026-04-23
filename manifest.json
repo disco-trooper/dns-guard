@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "DNS Guard",
+  "version": "0.1.0",
+  "description": "Local-only DNS change detection for crypto-sensitive websites.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "https://cloudflare-dns.com/*"
+  ],
+  "background": {
+    "service_worker": "extension/background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "DNS Guard",
+    "default_popup": "extension/popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*"
+      ],
+      "js": [
+        "extension/content/content-script.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

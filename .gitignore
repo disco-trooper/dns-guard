@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+coverage/
+.superpowers/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.idea/
+.vscode/
