@@ -487,6 +487,12 @@ function buildCapabilityItems(isSupported) {
       body: 'When monitoring is on, unexpected changes to DNS providers, routes, or server locations are surfaced more clearly.'
     },
     {
+      title: isSupported ? 'Certificate fingerprints are checked.' : 'Certificate fingerprints are unavailable.',
+      body: isSupported
+        ? 'Chrome is exposing TLS certificate details, so DNS Guard can compare the site certificate with your trusted version.'
+        : 'Chrome is not exposing TLS certificate details, so DNS Guard is comparing DNS signals only.'
+    },
+    {
       title: 'Trusted versions stay local.',
       body: 'Everything is compared against versions you save in this browser, without any backend or shared feed.'
     }
