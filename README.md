@@ -73,6 +73,20 @@ This version is intentionally narrow:
 
 If Chrome does not expose extra connection details, DNS Guard still works in DNS-only mode.
 
+### Optional TLS Fingerprint Signal
+
+DNS Guard can compare the SHA-256 fingerprint of the site's TLS certificate when Chrome exposes that data through the `webRequest` API. This is an extra signal only. DNS monitoring works without it.
+
+Chrome blocks this data by default. To test it locally:
+
+1. Set `ENABLE_TLS_SECURITY_INFO` to `true` in `extension/background/service-worker.js`.
+2. Open `chrome://flags/#web-request-security-info`.
+3. Enable `Enable SecurityInfo in WebRequest API`.
+4. Restart Chrome.
+5. Reload DNS Guard from `chrome://extensions`.
+
+Do not ask regular users to do this. The flag is for development and testing, and it may change or disappear in Chrome.
+
 ## Installation
 
 1. Clone or download this project.

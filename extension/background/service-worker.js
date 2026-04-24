@@ -10,11 +10,12 @@ import { getTlsListenerRegistrationIssue } from '../../src/lib/tls-listener-supp
 import { extractTlsFingerprint } from '../../src/lib/tls-security.mjs'
 
 const DOH_RESOLVER_URL = 'https://cloudflare-dns.com/dns-query'
+const ENABLE_TLS_SECURITY_INFO = false
 const latestTlsByTab = new Map()
 let securityInfoAvailable = false
 
 chrome.tabs.onActivated.addListener(async ({ tabId }) => {
-  await inspectTabById(tabId)
+  await inspectTabById(tabId).catch(() => {})
 })
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
@@ -22,10 +23,12 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     return
   }
 
-  await inspectTabById(tabId)
+  await inspectTabById(tabId).catch(() => {})
 })
 
-registerTlsListener()
+if (ENABLE_TLS_SECURITY_INFO) {
+  registerTlsListener()
+}
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   handleMessage(message, sender)
